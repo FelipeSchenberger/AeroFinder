@@ -1,0 +1,33 @@
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Compiled output
+dist/
+out-tsc/
+bazel-out/
+
+# Angular
+.angular/
+
+# NestJS
+dist/
+*.js.map
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+.history/
+
+# Miscellaneous
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+
+# Docker
+.dockerignore

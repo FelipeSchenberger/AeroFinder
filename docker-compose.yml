@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - airport_network
+
+  redis-geo:
+    image: redis:latest
+    container_name: redis-geo
+    ports:
+      - "6379:6379"
+    networks:
+      - airport_network
+
+  redis-pop:
+    image: redis:latest
+    container_name: redis-pop
+    ports:
+      - "6380:6379"
+    networks:
+      - airport_network
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: airport_api
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/airport_db
+      - REDIS_GEO_HOST=redis-geo
+      - REDIS_GEO_PORT=6379
+      - REDIS_POP_HOST=redis-pop
+      - REDIS_POP_PORT=6379
+    depends_on:
+      - mongodb
+      - redis-geo
+      - redis-pop
+    volumes:
+      - ./seed:/app/seed
+    networks:
+      - airport_network
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: airport_web
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    networks:
+      - airport_network
+
+networks:
+  airport_network:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  redis_data:
